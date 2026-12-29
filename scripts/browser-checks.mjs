@@ -99,6 +99,11 @@ async function checkSite(engine, origin) {
       if (missing) assert.match(await page.title(), /Page not found/);
       for (const width of [1280, 900, 390, 320]) {
         await checkWidth(page, path, width);
+        if (width <= 900) {
+          const menu = await page.locator('.mobile-menu summary').boundingBox();
+          assert.ok(menu && menu.width > 0 && menu.x >= 0 && menu.x + menu.width <= width,
+            `${engine.name()} menu outside ${width}px on ${path}: ${JSON.stringify(menu)}`);
+        }
         if (path === '/' && width === 1280) {
           for (const selector of ['.site-header', '.terminal']) {
             const filter = await page.locator(selector).evaluate(el => getComputedStyle(el).backdropFilter);
