@@ -22,19 +22,35 @@ async function measureLayout(page) {
   });
 }
 
+// A frozen renderer can stall both evaluate() and Playwright's timeout cleanup.
+// Keep the deadline in Node. On failure checkSite closes the browser in finally.
+async function withDeadline(operation, ms, message) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(reject, ms, new playwrightErrors.TimeoutError(message));
+  });
+  try {
+    return await Promise.race([operation, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function checkWidth(page, path, width) {
   const viewport = { width, height: 800 };
-  await page.setViewportSize(viewport);
   try {
+    await withDeadline(page.setViewportSize(viewport), 3000, 'Viewport resize timed out');
     // Poll independently of animation frames while WebKit switches breakpoints.
-    await page.waitForFunction(expected =>
+    const fits = page.waitForFunction(expected =>
       innerWidth === expected && document.documentElement.scrollWidth <= expected,
       width, { polling: 50, timeout: 3000 });
+    // Give Playwright a short window to return its own timeout and call log.
+    await withDeadline(fits, 3500, 'Layout check did not return after its 3s timeout');
   } catch (error) {
     if (!(error instanceof playwrightErrors.TimeoutError)) throw error;
     // A fresh load is diagnostic only. Never replace a failed resize with a pass.
     const details = {};
-    try {
+    const collect = async () => {
       details.resized = await measureLayout(page);
       const fresh = await page.context().newPage();
       try {
@@ -44,6 +60,9 @@ async function checkWidth(page, path, width) {
       } finally {
         await fresh.close();
       }
+    };
+    try {
+      await withDeadline(collect(), 10_000, 'Diagnostics timed out');
     } catch (diagnosticError) {
       details.diagnosticError = diagnosticError.message;
     }
