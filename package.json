@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "test": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "node scripts/browser-checks.mjs",
     "test:ai": "npm run build && node --test tests/ai-discoverability.test.mjs",
     "preview": "astro preview",
     "review:build": "astro build --outDir .review && node scripts/build-review.mjs",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "playwright": "^1.66.1",
     "typescript": "^5.6.3"
   }
 }
