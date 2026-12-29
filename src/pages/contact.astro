@@ -26,6 +26,7 @@ const description = 'Request a CommsDock consult for PBX migrations, contact cen
       <p id="privacy">Leave out passwords, customer data and call recordings.</p>
       <label for="timing">Timeline (optional)</label>
       <input id="timing" maxlength="80" placeholder="e.g. Before the next carrier cutover" />
+      <p id="long-draft" aria-live="polite"></p>
       <div class="actions">
         <a id="compose" href={`mailto:${site.email}`}>Open email draft <span aria-hidden="true">↗</span></a>
         <button type="button" id="copy">Copy draft</button>
@@ -50,6 +51,7 @@ const description = 'Request a CommsDock consult for PBX migrations, contact cen
   const draft = document.querySelector<HTMLElement>('#draft')!;
   const compose = draft.querySelector<HTMLAnchorElement>('#compose')!;
   const address = compose.href;
+  const warning = draft.querySelector<HTMLElement>('#long-draft')!;
   const platform = draft.querySelector<HTMLInputElement>('#platform')!;
   const issue = draft.querySelector<HTMLTextAreaElement>('#issue')!;
   const timing = draft.querySelector<HTMLInputElement>('#timing')!;
@@ -70,6 +72,10 @@ const description = 'Request a CommsDock consult for PBX migrations, contact cen
     feedback.textContent = '';
     manual.hidden = true;
     compose.href = address + '?subject=Voice%20systems%20enquiry&body=' + encodeURIComponent(message());
+    const advice = compose.href.length > 1900
+      ? 'Some email apps may cut this draft short. Use Copy draft and paste the full text into your email.'
+      : '';
+    if (warning.textContent !== advice) warning.textContent = advice;
   }
 
   draft.addEventListener('input', updateDraft);
@@ -146,6 +152,7 @@ const description = 'Request a CommsDock consult for PBX migrations, contact cen
     font-weight: 600;
     text-align: center;
   }
+  #long-draft:empty { margin: 0; }
   #compose { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
   button:hover { border-color: var(--accent); }
   #compose:hover { box-shadow: 0 0 20px var(--accent-glow); }

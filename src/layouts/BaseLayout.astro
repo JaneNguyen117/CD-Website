@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { articleSchema, personSchema, professionalServiceSchema, websiteSchema } from '../utils/schema';
+import { articleSchema, organizationSchema, websiteSchema } from '../utils/schema';
 
 interface Props {
   title?: string;
@@ -21,7 +21,7 @@ interface Props {
 
 const {
   canonical,
-  ogImage = '/og-default.svg',
+  ogImage = '/og-default.png',
   noIndex = false,
   schema = [],
   frontmatter = {},
@@ -47,7 +47,7 @@ const noteArticleSchema =
         }),
       ]
     : [];
-const allSchema = [websiteSchema(), personSchema(), professionalServiceSchema(), ...schema, ...noteArticleSchema];
+const allSchema = [websiteSchema(), organizationSchema(), ...schema, ...noteArticleSchema];
 ---
 
 <!doctype html>

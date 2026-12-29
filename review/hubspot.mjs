@@ -52,15 +52,33 @@ function createDeal(db, lead) {
   if (lead.dealId) return;
   const request = dealRequest(lead.input, lead.contactId, pipeline);
   const id = String(20001 + db.deals.length);
-  db.deals.push({ id, ...request.body });
+  db.deals.push({ id, ...structuredClone(request.body) });
   lead.dealId = id;
   lead.requests.push(request);
 }
 
 export function submit(db, data) {
   const input = normalise(data);
-  const existing = db.leads.find(item => JSON.stringify(item.input) === JSON.stringify(input));
-  if (existing) return { lead: existing, duplicate: true };
+  const fields = ['email', 'company', 'service', 'platform', 'issue'];
+  const existing = db.leads.find(item => fields.every(key => item.input[key] === input[key]));
+  if (existing) {
+    if (!input.timing || input.timing === existing.input.timing) {
+      return { lead: existing, duplicate: true };
+    }
+    existing.input.timing = input.timing;
+    if (existing.dealId) {
+      // Preserve manual approval and the original request history.
+      const deal = db.deals.find(item => item.id === existing.dealId);
+      const { description } = dealRequest(input, existing.contactId, pipeline).body.properties;
+      deal.properties.description = description;
+      existing.requests.push({ method: 'PATCH', path: objects + 'deals/' + deal.id,
+        body: { properties: { description } } });
+    } else {
+      Object.assign(existing, qualify(input));
+      if (existing.status === 'Qualified') createDeal(db, existing);
+    }
+    return { lead: existing, duplicate: false, updated: true };
+  }
   const requests = [{ method: 'GET', path: objects + 'contacts/' + encodeURIComponent(input.email) + '?idProperty=email' }];
   let contact = db.contacts.find(item => item.properties.email === input.email);
   if (!contact) {

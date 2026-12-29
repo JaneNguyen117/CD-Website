@@ -101,7 +101,7 @@ export const services = [
     summary:
       'Connect your phone system to the CRM or service desk so staff can see who called, what happened and who owns the follow-up.',
     scope: 'Pick one manual step. Describe which platform produces the call record, where it needs to appear and what the next person should do.',
-    related: { href: '/notes/field-to-api-telecom-software/', label: 'From PBX to API — mapping a call before writing code' },
+    related: { href: '/notes/field-to-api-telecom-software/', label: 'From PBX to API — why voice AI starts with call-flow reality' },
     demo: {
       title: 'Who follows up a missed call?',
       cases: [

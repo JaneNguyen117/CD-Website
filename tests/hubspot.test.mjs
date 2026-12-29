@@ -49,6 +49,35 @@ test('missing context is routed to review and manual qualification is idempotent
   }
 });
 
+test('a timeline completes the same enquiry and updates one deal without erasing prior timing', () => {
+  const db = empty();
+  const { lead } = submit(db, { ...example, timing: '' });
+  assert.equal(submit(db, example).updated, true);
+  assert.equal(lead.status, 'Qualified');
+  assert.equal(db.deals.length, 1);
+  const saved = JSON.parse(JSON.stringify(db));
+  submit(saved, { ...example, timing: 'June' });
+  assert.ok(submit(saved, { ...example, timing: '' }).duplicate);
+  assert.equal(saved.leads.length, 1);
+  assert.equal(saved.deals.length, 1);
+  assert.equal(saved.leads[0].input.timing, 'June');
+  assert.match(saved.deals[0].properties.description, /Timeline: June/);
+  assert.match(saved.leads[0].requests.at(-2).body.properties.description, /Next month/);
+  assert.equal(saved.leads[0].requests.at(-1).method, 'PATCH');
+});
+
+test('adding timing after manual approval keeps the original deal and decision', () => {
+  const db = empty();
+  const { lead } = submit(db, { ...example, timing: '' });
+  promote(db, lead.id);
+  const reason = lead.reason;
+  submit(db, example);
+  assert.equal(db.deals.length, 1);
+  assert.equal(db.leads.length, 1);
+  assert.equal(lead.reason, reason);
+  assert.match(db.deals[0].properties.description, /Next month/);
+});
+
 test('invalid entries do not mutate CRM records', () => {
   const db = empty();
   for (const invalid of [{email:'bad'}, {issue:'   '}, {platform:'x'.repeat(101)}]) {

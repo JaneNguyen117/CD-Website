@@ -16,7 +16,7 @@ const serviceRoutes = [
 const htmlRoutes = [...primaryRoutes, ...serviceRoutes, '/notes/field-to-api-telecom-software'];
 const knownStaticPaths = new Set([
   '/favicon.svg',
-  '/og-default.svg',
+  '/og-default.png',
   '/robots.txt',
   '/llms.txt',
   '/rss.xml',
@@ -177,8 +177,22 @@ describe('AI discoverability output', () => {
     }
   });
 
+  test('the practice is the organization behind service pages and notes', () => {
+    for (const route of htmlRoutes) {
+      const blocks = getJsonLdBlocks(readFileSync(fileForRoute(route), 'utf8')).map(block => JSON.parse(block));
+      const practice = blocks.find(item => item['@type'] === 'Organization');
+      assert.equal(practice?.name, 'CommsDock');
+      assert.equal(practice['@id'], siteOrigin + '/#practice');
+      for (const item of blocks) {
+        assert.notEqual(item['@type'], 'Person');
+        if (item.provider) assert.equal(item.provider['@id'], practice['@id']);
+        if (item['@type'] === 'Article') assert.equal(item.author['@id'], practice['@id']);
+      }
+    }
+  });
+
   test('HTML routes expose OG and Twitter images for the default social image', () => {
-    const expectedImage = `${siteOrigin}/og-default.svg`;
+    const expectedImage = `${siteOrigin}/og-default.png`;
 
     for (const route of htmlRoutes) {
       const html = readFileSync(fileForRoute(route), 'utf8');
@@ -191,7 +205,7 @@ describe('AI discoverability output', () => {
       );
     }
 
-    assert.ok(existsSync(join(distDir, 'og-default.svg')), 'og-default.svg should exist in dist');
+    assert.ok(existsSync(join(distDir, 'og-default.png')), 'og-default.png should exist in dist');
   });
 
   test('robots.txt permits major AI crawlers and advertises the sitemap', () => {
