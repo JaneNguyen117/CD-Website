@@ -1,0 +1,180 @@
+---
+import { services } from '../../content/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { serviceSchema, webPageSchema } from '../../utils/schema';
+
+export function getStaticPaths() {
+  return services.map(service => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props {
+  service: (typeof services)[number];
+}
+
+const { service } = Astro.props;
+const { title, summary, demo, related } = service;
+---
+
+<BaseLayout title={title} description={summary}
+  schema={[webPageSchema(Astro.url.pathname, title, summary), serviceSchema(service)]}>
+  <div class="container">
+    <div class="split hero">
+      <section>
+        <a class="back" href={`/services/#${service.slug}`}>← All services</a>
+        <p class="label">{title}</p>
+        <h1>{service.challenge}.</h1>
+        <p>{summary}</p>
+        <a class="button" href="/contact/">Request a consult <span aria-hidden="true">→</span></a>
+      </section>
+      <section class="example" aria-labelledby="example-title">
+        <p class="label">Interactive example</p>
+        <h2 id="example-title">{demo.title}</h2>
+        <fieldset>
+          <legend>Choose a scenario</legend>
+          <div class="choices">
+            {demo.cases.map((item, i) => (
+              <label>
+                <input type="radio" name="scenario" value={i} checked={i === 0} aria-controls={`path-${i}`} />
+                {item.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div aria-live="polite" aria-atomic="true">
+          {demo.cases.map((item, i) => (
+            <div class="route" id={`path-${i}`} hidden={i !== 0}>
+              <ol>{item.path.map(step => <li>{step}</li>)}</ol>
+              <p><strong>What to test</strong> {item.check}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+    <div class="split scope">
+      <section>
+        <h2>What the work can cover</h2>
+        <ul>{service.outcomes.map(item => <li>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Tools and capabilities</h2>
+        <ul class="tools">{service.capabilities.map(item => <li>{item}</li>)}</ul>
+      </section>
+    </div>
+    <section class="next">
+      <h2>Where to start</h2>
+      <p>{service.scope}</p>
+      <div class="links">
+        <a class="button" href="/contact/">Draft an enquiry →</a>
+        <a href={related.href}>{related.label} →</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const example = document.querySelector<HTMLElement>('.example')!;
+  function showRoute() {
+    const selected = example.querySelector<HTMLInputElement>('input:checked')!;
+    for (const route of example.querySelectorAll<HTMLElement>('.route')) {
+      route.hidden = route.id !== selected.getAttribute('aria-controls');
+    }
+  }
+  example.addEventListener('change', showRoute);
+  window.addEventListener('pageshow', showRoute);
+  showRoute();
+  example.classList.add('ready');
+</script>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(36px, 6vw, 88px);
+    padding-block: clamp(44px, 6vw, 88px);
+  }
+  .hero { align-items: center; }
+  section { min-width: 0; }
+  .back { display: inline-block; color: var(--text-2); padding-block: 10px; margin-bottom: 28px; }
+  a:not(.button):hover { color: var(--accent); }
+  h1, h2 { font-family: var(--font-display); line-height: 1.04; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 5.2vw, 76px); letter-spacing: -0.045em; margin: 18px 0 24px; }
+  h2 { font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -0.03em; margin-bottom: 20px; }
+  p, li { font-size: 17px; line-height: 1.6; color: var(--text-2); }
+  .label {
+    color: var(--accent);
+    font: 500 12px/1.6 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .button {
+    display: inline-block;
+    font-weight: 600;
+    padding: 14px 20px;
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: var(--r-md);
+  }
+  .button:hover { box-shadow: 0 0 24px var(--accent-glow); }
+  .hero .button { margin-top: 28px; }
+  .example {
+    padding: clamp(20px, 2.8vw, 40px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-xl);
+    background: radial-gradient(ellipse at top right, var(--aurora-violet), transparent 70%), var(--bg-elev);
+  }
+  fieldset { border: 0; min-width: 0; }
+  .example:not(.ready) fieldset { display: none; }
+  legend { color: var(--text-2); font-size: 14px; margin-bottom: 10px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    padding: 10px;
+    min-height: 44px;
+    cursor: pointer;
+    border: 1px solid var(--border-bright);
+    border-radius: var(--r-md);
+  }
+  label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); }
+  input { accent-color: var(--accent); }
+  ol { list-style: none; margin-block: 24px; }
+  ol li { position: relative; padding: 7px 0 7px 28px; color: var(--text); font-size: 16px; }
+  ol li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(50% - 5px);
+    height: 10px;
+    width: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  ol li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    height: 100%;
+    border-left: 2px solid var(--accent-glow);
+  }
+  .route p { border-top: 1px solid var(--border-strong); padding-top: 16px; font-size: 15px; }
+  strong { display: block; color: var(--text); margin-bottom: 4px; }
+  .scope, .next { border-top: 1px solid var(--border-strong); }
+  ul { padding-left: 20px; }
+  ul li { margin-bottom: 10px; font-size: 16px; }
+  li::marker { color: var(--accent); }
+  .tools { columns: 2 180px; column-gap: 36px; }
+  .tools li { break-inside: avoid; }
+  .next { padding-top: 48px; }
+  .next p { max-width: 68ch; }
+  .links { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; }
+    .hero { padding-top: 20px; }
+    .back { margin-bottom: 16px; }
+  }
+</style>

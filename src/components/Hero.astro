@@ -1,13 +1,7 @@
 ---
 import StatusTerminal from './StatusTerminal.astro';
 
-const stats = [
-  { label: 'company', value: 'est. 2026' },
-  { label: 'domain', value: 'voice telecom' },
-  { label: 'stack', value: 'PBX - AWS - VLAN - AI' },
-  { label: 'geography', value: 'AU - APAC - remote' },
-  { label: 'slot', value: 'Q2 / Q3 open', accent: true },
-];
+import { services, site } from '../content/site';
 ---
 
 <section class="hero-section" aria-label="Introduction">
@@ -27,34 +21,38 @@ const stats = [
         Voice first<span class="accent-char">.</span><br />Infrastructure included.
       </h1>
       <p class="subhead">
-        CommsDock designs, migrates, and integrates PBX, contact centre, and collaboration
-        platforms, then builds the AWS, network, software, and voice AI pieces around them.
+        {site.positioning}
       </p>
       <div class="cta-row">
-        <a href="/contact" class="btn btn-primary">Book a consult</a>
-        <a href="/notes" class="btn btn-ghost">
-          Read the notes
-          <span class="arrow" aria-hidden="true">-&gt;</span>
+        <a href="/contact/" class="btn btn-primary">Request a consult</a>
+        <a href="#selected-work" class="btn btn-ghost">
+          See the work
+          <span class="arrow" aria-hidden="true">↓</span>
         </a>
       </div>
-      <p class="trust-row">
-        <span class="dot-live" aria-hidden="true"></span>
-        Accepting Q2 / Q3 2026 engagements
-      </p>
+      <a class="trust-row" href="/contact/">{site.availability} →</a>
     </div>
 
-    <aside class="hero-right" aria-label="Live status">
+    <aside class="hero-right" aria-label="Practice snapshot">
       <StatusTerminal />
     </aside>
   </div>
 
-  <footer class="hero-stats container">
-    {stats.map((stat) => (
-      <div class="stat">
-        <span class="stat-label">{stat.label}</span>
-        <span class:list={['stat-val', { accent: stat.accent }]}>{stat.value}</span>
-      </div>
-    ))}
+  <footer class="service-strip container">
+    <div class="base">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.8" />
+      </svg>
+      <p>Based in {site.base}<span>Remote across APAC</span></p>
+    </div>
+    <nav aria-label="Service shortcuts">
+      {services.map(service => (
+        <a href={`/services/${service.slug}/`}>
+          {service.shortTitle} <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </nav>
   </footer>
 </section>
 
@@ -176,7 +174,7 @@ const stats = [
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--text-dim);
+    color: var(--text-2);
     margin-bottom: 28px;
   }
   .eyebrow .accent-char {
@@ -266,35 +264,9 @@ const stats = [
     font-size: 11.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--text-dim);
+    color: var(--text-2);
   }
-  .dot-live {
-    width: 7px;
-    height: 7px;
-    background: var(--accent);
-    border-radius: 50%;
-    position: relative;
-    box-shadow: 0 0 10px var(--accent-glow);
-  }
-  .dot-live::after {
-    content: '';
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 1px solid var(--accent);
-    opacity: 0;
-    animation: ringPulse 2.4s ease-out infinite;
-  }
-  @keyframes ringPulse {
-    0% {
-      transform: scale(1);
-      opacity: 0.7;
-    }
-    100% {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
+  .trust-row:hover { color: var(--accent); }
 
   /* ---------- Hero right ---------- */
   .hero-right {
@@ -303,43 +275,43 @@ const stats = [
     max-width: 100%;
   }
 
-  /* ---------- Stats footer ---------- */
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    border-top: 1px solid var(--border);
-    padding-block: 22px 36px;
+  .service-strip {
     position: relative;
     z-index: 2;
-  }
-  .stat {
-    padding: 4px 24px;
-    border-left: 1px solid var(--border);
-  }
-  .stat:first-child {
-    border-left: none;
-    padding-left: 0;
-  }
-  .stat-label {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4vw;
+    border-top: 1px solid var(--border-strong);
+    padding-block: 24px;
+    font-size: 15px;
     font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 7px;
   }
-  .stat-val {
+  .base {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .base svg, .service-strip a span { color: var(--accent); }
+  .base span {
     display: block;
-    font-size: 13.5px;
-    color: var(--text);
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    font-size: 13px;
+    color: var(--text-2);
   }
-  .stat-val.accent {
-    color: var(--accent);
+  .service-strip nav {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-left: 4vw;
+    border-left: 1px solid var(--border-strong);
   }
+  .service-strip a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .service-strip a:hover { color: var(--accent); }
 
   @media (max-width: 1100px) {
     .hero-grid {
@@ -355,14 +327,9 @@ const stats = [
     .corner-br {
       right: var(--container-pad-x-sm);
     }
-    .hero-stats {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-    .stat {
-      padding: 4px 0;
-      border-left: none;
-    }
+    .service-strip { display: block; }
+    .base p { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+    .service-strip nav { padding: 0; border: 0; margin-top: 12px; }
   }
 
   @media (max-width: 640px) {
@@ -399,12 +366,13 @@ const stats = [
       line-height: 1.5;
       white-space: normal;
     }
-    .hero-stats {
-      grid-template-columns: 1fr;
-    }
+    .service-strip nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .service-strip a { justify-content: space-between; font-size: 14px; padding-block: 10px; }
+    .base p { gap: 0 12px; }
   }
 
   @media (max-width: 380px) {
+    .service-strip nav { grid-template-columns: 1fr; }
     .headline {
       font-size: 38px;
     }

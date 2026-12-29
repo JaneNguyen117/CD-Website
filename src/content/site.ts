@@ -1,37 +1,45 @@
+const base = 'Vietnam';
+
 export const site = {
   name: 'CommsDock',
   url: 'https://commsdock.com',
   email: 'info@commsdock.com',
   description:
-    'Voice telecom engineering practice for PBX, contact centre, cloud, network infrastructure, voice AI systems, and remote senior contractor support.',
+    `Independent voice engineering for businesses, MSPs and telco teams. Based in ${base}, working remotely with teams across Australia and the wider APAC region.`,
   positioning:
-    'Voice telecommunications specialist who designs, migrates, integrates, and automates business calling platforms and the cloud/network infrastructure around them, with remote senior delivery support for vendors and technical teams.',
-  availability: 'Accepting Q2 / Q3 2026 engagements',
-  base: 'Australia',
-  timezone: 'Australia/Sydney',
+    'Work directly with one engineer to migrate phone systems, fix call quality, connect your CRM and plan voice AI handoffs.',
+  availability: 'Enquire about availability',
+  base,
+  timezone: 'Asia/Ho_Chi_Minh',
   areaServed: 'Australia, APAC, and remote-first global engagements',
 } as const;
 
 export const navItems = [
-  { href: '/services', label: 'Services' },
-  { href: '/work', label: 'Work' },
-  { href: '/notes', label: 'Notes' },
-  { href: '/about', label: 'About' },
-] as const;
-
-export const proofPoints = [
-  { label: 'Company established', value: '2026' },
-  { label: 'Voice platforms', value: 'PBX, CCaaS, UC' },
-  { label: 'Infra', value: 'AWS, VLAN, WAN' },
-  { label: 'AI stack', value: 'Voice-native' },
+  { href: '/services/', label: 'Services' },
+  { href: '/work/', label: 'Work' },
+  { href: '/notes/', label: 'Notes' },
+  { href: '/about/', label: 'About' },
 ] as const;
 
 export const services = [
   {
     slug: 'voice-telecommunications-engineering',
-    title: 'Voice telecommunications engineering',
+    shortTitle: 'PBX & contact centres',
+    challenge: 'Move your PBX or contact centre',
+    approach: 'Map numbers, queues and call routes before switching carriers or platforms.',
+    title: 'PBX and contact centre engineering',
     summary:
-      'PBX, SIP, call routing, collaboration, and contact-centre engineering for businesses that depend on reliable voice.',
+      'Plan a migration around the calls your team needs to answer. Map numbers, SIP trunks, queues and overflow routes before the carrier cutover.',
+    scope: 'Bring a list of sites, the current phone platform and any porting dates. Start with the number your team can least afford to miss.',
+    related: { href: '/work/#pbx-migration', label: 'How a stalled migration became assignable work' },
+    demo: {
+      title: 'Where does a sales call go?',
+      cases: [
+        { label: 'Office open', path: ['Sales number', 'Sales queue', 'Available agent'], check: 'Call from an outside line and confirm the agent sees the correct queue.' },
+        { label: 'Queue full', path: ['Sales number', 'Queue at capacity', 'Overflow team'], check: 'Fill the test queue and check that the overflow team can answer without sending the caller back.' },
+        { label: 'After hours', path: ['Sales number', 'Closed greeting', 'Sales voicemail'], check: 'Leave a test message and confirm the right team receives it before the next shift.' },
+      ],
+    },
     outcomes: [
       'Cleaner call flows, routing logic, and handover documentation',
       'Voice platforms configured around business operations instead of vendor defaults',
@@ -50,9 +58,22 @@ export const services = [
   },
   {
     slug: 'voice-network-cloud-infrastructure',
-    title: 'Voice, network, and cloud infrastructure',
+    shortTitle: 'Networks & cloud',
+    challenge: 'Track down unreliable calls',
+    approach: 'Trace the path from office Wi-Fi and routers to the cloud phone system to isolate where calls break up or drop.',
+    title: 'Networks and cloud for voice',
     summary:
-      'Infrastructure work around voice platforms: AWS-hosted services, SIP-ready networks, VLANs, Wi-Fi, routers, SES, and static egress IP patterns.',
+      'Trace dropped calls across Wi-Fi, routers and cloud services. Plan how phones and approved applications should connect when a site changes internet links.',
+    scope: 'Start with one affected site. Describe when calls drop, which devices are affected and whether the fault follows a change of connection.',
+    related: { href: '/work/#static-egress', label: 'One public IP across multiple links' },
+    demo: {
+      title: 'Which address does a service see?',
+      cases: [
+        { label: 'Primary link', path: ['Office network', 'Primary internet link', 'Primary public IP'], check: 'Record the address seen by the destination service on a normal connection.' },
+        { label: 'Backup link', path: ['Office network', 'Backup internet link', 'Different public IP'], check: 'A service that only accepts the primary address may reject this traffic. Check the destination logs.' },
+        { label: 'Fixed exit', path: ['Either internet link', 'Shared egress gateway', 'One fixed public IP'], check: 'Route selected traffic through the gateway. Confirm the destination sees the same address on both links.' },
+      ],
+    },
     outcomes: [
       'Voice-ready LAN, WAN, Wi-Fi, and cloud foundations',
       'Single public egress IP patterns for customers with multiple WAN links and allowlisted outbound connections',
@@ -73,9 +94,22 @@ export const services = [
   },
   {
     slug: 'software-for-voice-operations',
+    shortTitle: 'CRM & software',
+    challenge: 'Connect calls to your CRM',
+    approach: 'Bring call records into the tools your team uses for follow-up, reporting and support.',
     title: 'Software for voice operations',
     summary:
-      'Custom software, APIs, dashboards, and integrations for teams that need voice operations to move faster.',
+      'Connect your phone system to the CRM or service desk so staff can see who called, what happened and who owns the follow-up.',
+    scope: 'Pick one manual step. Describe which platform produces the call record, where it needs to appear and what the next person should do.',
+    related: { href: '/notes/field-to-api-telecom-software/', label: 'From PBX to API — why voice AI starts with call-flow reality' },
+    demo: {
+      title: 'Who follows up a missed call?',
+      cases: [
+        { label: 'Known caller', path: ['Missed call', 'One CRM match', 'Task for account owner'], check: 'Confirm the task contains a callback number and a link to the original call.' },
+        { label: 'No match', path: ['Missed call', 'No CRM match', 'Team callback queue'], check: 'Check that staff can pick up the callback without linking it to the wrong account.' },
+        { label: 'Repeat event', path: ['Call event replayed', 'Existing call ID', 'Keep original task'], check: 'Replay the same event and verify that the CRM still shows a single task for that call.' },
+      ],
+    },
     outcomes: [
       'Internal tools that reduce manual provisioning, reporting, and ticketing drag',
       'Integrations that connect voice platforms with CRM, service desk, and business systems',
@@ -92,9 +126,22 @@ export const services = [
   },
   {
     slug: 'voice-ai-systems',
+    shortTitle: 'Voice AI',
+    challenge: 'Give voice AI a human fallback',
+    approach: 'Decide which calls AI can handle and how callers reach the right person when they need help.',
     title: 'Voice AI systems',
     summary:
-      'A voice-native AI stack for call handling, workflow automation, retrieval, evaluation, and safe integration into business systems.',
+      'Choose which calls a voice assistant can handle, test its answers and design a clear path to a person when the caller needs help.',
+    scope: 'Bring one common caller request, the source your team trusts for the answer and the queue that should receive escalations.',
+    related: { href: '/work/#voice-ai', label: 'Reviewing call handling and escalation risks' },
+    demo: {
+      title: 'When should AI transfer a call?',
+      cases: [
+        { label: 'Routine question', path: ['Opening hours request', 'Approved hours available', 'Read the hours to the caller'], check: 'Compare the spoken answer with the approved schedule, including public holidays.' },
+        { label: 'No answer', path: ['Opening hours request', 'Lookup unavailable', 'Transfer to reception'], check: 'Simulate a failed lookup. The assistant should explain the handoff without guessing the hours.' },
+        { label: 'Person requested', path: ['Caller asks for a person', 'Stop automation', 'Transfer to reception'], check: 'Try asking for a person mid-sentence and confirm the caller reaches the intended queue.' },
+      ],
+    },
     outcomes: [
       'Voice AI workflows tied to measurable caller and operator outcomes',
       'Safer retrieval and automation patterns for customer and internal knowledge',
@@ -128,24 +175,4 @@ export const engagementModels = [
     title: 'Remote contractor',
     summary: 'Senior remote delivery support for telco vendors, MSPs, integrators, and project teams that need specific PBX, contact centre, cloud, network, or voice AI expertise.',
   },
-] as const;
-
-export const consultReasons = [
-  'A PBX, contact centre, UC, or call-flow issue needs senior voice context',
-  'A migration, cutover, or modernisation project needs practical delivery support',
-  'A telco vendor, MSP, or integrator needs remote contractor capacity for a specialist workstream',
-  'A voice AI idea needs to be checked against the real telephony, routing, escalation, and operations environment',
-] as const;
-
-export const consultInputs = [
-  'Current platform: NEC, Panasonic, Avaya IP Office, Avaya Contact Center, Webex, BroadWorks, 3CX, Yeastar, or other',
-  'Problem shape: call flow, routing, queues, SIP, cloud, network, integration, reporting, or AI workflow',
-  'Constraints: timeline, users/sites, carriers, WAN links, compliance, access, vendor dependencies, and known risks',
-  'Preferred engagement: discovery, fixed project, fractional support, or remote contractor delivery',
-] as const;
-
-export const consultOutcomes = [
-  'A clear next move and whether the work suits advisory, review, build, migration, or contractor support',
-  'Likely technical risks across platform, call flow, network, cloud, integration, and voice AI layers',
-  'A practical way to scope the engagement so vendors, customers, and delivery teams know who owns what',
 ] as const;

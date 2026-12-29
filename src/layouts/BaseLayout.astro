@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { articleSchema, personSchema, professionalServiceSchema, websiteSchema } from '../utils/schema';
+import { articleSchema, organizationSchema, websiteSchema } from '../utils/schema';
 
 interface Props {
   title?: string;
@@ -21,7 +21,7 @@ interface Props {
 
 const {
   canonical,
-  ogImage = '/og-default.svg',
+  ogImage = '/og-default.png',
   noIndex = false,
   schema = [],
   frontmatter = {},
@@ -47,7 +47,7 @@ const noteArticleSchema =
         }),
       ]
     : [];
-const allSchema = [websiteSchema(), personSchema(), professionalServiceSchema(), ...schema, ...noteArticleSchema];
+const allSchema = [websiteSchema(), organizationSchema(), ...schema, ...noteArticleSchema];
 ---
 
 <!doctype html>
@@ -62,7 +62,7 @@ const allSchema = [websiteSchema(), personSchema(), professionalServiceSchema(),
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noIndex && <link rel="canonical" href={canonicalUrl} />}
     {noIndex && <meta name="robots" content="noindex,nofollow" />}
 
     <!-- Open Graph -->
@@ -70,7 +70,7 @@ const allSchema = [websiteSchema(), personSchema(), professionalServiceSchema(),
     <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noIndex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={new URL(ogImage, siteUrl).toString()} />
 
     <!-- Twitter -->
@@ -98,9 +98,9 @@ const allSchema = [websiteSchema(), personSchema(), professionalServiceSchema(),
     <slot name="head" />
   </head>
   <body>
-    <a href="#main" class="visually-hidden">Skip to content</a>
+    <a href="#main" class="skip-link">Skip to content</a>
     <SiteHeader />
-    <main id="main">
+    <main id="main" tabindex="-1" class:list={{ 'field-note': noteArticleSchema.length > 0 }}>
       <slot />
     </main>
     <SiteFooter />

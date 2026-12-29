@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://commsdock.com',
-  trailingSlash: 'never',
+  trailingSlash: 'always',
   integrations: [mdx(), sitemap()],
   prefetch: {
     prefetchAll: true,

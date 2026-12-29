@@ -2,17 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import ContactOptions from '../components/ContactOptions.astro';
+import { site } from '../content/site';
 import { aboutPageSchema } from '../utils/schema';
 
 const description =
   'About CommsDock: a solo voice telecom engineering practice combining PBX, contact centre, cloud, network infrastructure, software, and voice AI delivery.';
 ---
 
-<BaseLayout title="About" description={description} schema={[aboutPageSchema('/about', 'About CommsDock', description)]}>
+<BaseLayout title="About" description={description} schema={[aboutPageSchema('/about/', 'About CommsDock', description)]}>
   <PageIntro
     label="About"
-    title="One engineer across the voice estate, the infrastructure, and the code."
-    summary="CommsDock is built around a simple operating model: the person who scopes the voice problem is the person who owns delivery."
+    title="One engineer from the first call to handover."
+    summary={`CommsDock is an independent voice engineering practice based in ${site.base}. Businesses work directly with the engineer who scopes and delivers the project. MSPs and telco vendors can bring that same engineer into their own delivery teams.`}
   />
   <section class="container about-body">
     <div>

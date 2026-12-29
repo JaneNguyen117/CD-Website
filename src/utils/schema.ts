@@ -8,15 +8,14 @@ type ArticleSchemaInput = {
   pubDate: string | Date;
 };
 
-export function personSchema(): SchemaObject {
+export function organizationSchema(): SchemaObject {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': `${site.url}/#person`,
+    '@type': 'Organization',
+    '@id': `${site.url}/#practice`,
     name: site.name,
     url: site.url,
-    jobTitle: 'Telecommunications Engineer, Solution Architect, and Developer',
-    description: site.positioning,
+    description: site.description,
     email: site.email,
     knowsAbout: [
       'Voice telecommunications engineering',
@@ -43,21 +42,7 @@ export function personSchema(): SchemaObject {
       'WAN routing',
       'Voice AI systems',
     ],
-  };
-}
-
-export function professionalServiceSchema(): SchemaObject {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ProfessionalService',
-    '@id': `${site.url}/#practice`,
-    name: site.name,
-    url: site.url,
-    email: site.email,
-    description: site.description,
-    provider: { '@id': `${site.url}/#person` },
     areaServed: site.areaServed,
-    serviceType: services.map((service) => service.title),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'CommsDock engagement models',
@@ -77,7 +62,8 @@ export function serviceSchema(service: (typeof services)[number]): SchemaObject 
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    '@id': `${site.url}/services#${service.slug}`,
+    '@id': `${site.url}/services/${service.slug}/#service`,
+    url: `${site.url}/services/${service.slug}/`,
     name: service.title,
     description: service.summary,
     provider: { '@id': `${site.url}/#practice` },
@@ -138,7 +124,7 @@ export function articleSchema({
     name: title,
     description,
     datePublished,
-    author: { '@id': `${site.url}/#person` },
+    author: { '@id': `${site.url}/#practice` },
     provider: { '@id': `${site.url}/#practice` },
     mainEntityOfPage: { '@id': `${site.url}${pathname}#webpage` },
   };

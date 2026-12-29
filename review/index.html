@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Enquiry analytics · CommsDock</title>
+<link rel="stylesheet" href="./common.css">
+</head>
+<body>
+<header><strong>CommsDock <small>/ Local review</small></strong><a href="/review/leads/">HubSpot preview →</a><a href="/" target="_blank" rel="noopener">Open test site ↗</a></header>
+<main>
+<div class="row">
+<div><small id="period">This browser · Last 7 days</small><h1>Enquiry analytics</h1></div>
+<select id="source" aria-label="Data source"><option value="local">This browser</option><option value="sample">Sample journeys</option></select>
+</div>
+<p id="hint" role="status"></p>
+<div class="stats" id="stats"></div>
+<p>An enquiry action means someone clicked an email link, clicked to open a draft or copied a draft. Each visit counts once, even with multiple actions. Sending and receipt are unconfirmed.</p>
+<div class="grid">
+<section><h2>Visits by activity</h2><p>Activities can overlap or happen independently.</p><div id="bars"></div></section>
+<section><h2>Page contribution</h2><p>Visits with an enquiry action after viewing each page. A visit can contribute to several pages.</p>
+<table id="pages"><thead><tr><th>Page</th><th>Views</th><th>Visits</th><th>Acted</th><th>Rate</th></tr></thead><tbody></tbody></table></section>
+</div>
+<section><h2>Latest activity</h2><p>Up to 20 events, newest first. The dashboard itself is excluded.</p>
+<table id="recent"><thead><tr><th>Local time</th><th>Activity</th><th>Page</th><th>Area</th></tr></thead><tbody></tbody></table></section>
+<footer class="row"><div>A visit ends after 30 minutes of inactivity or when the tab session ends.<br>Local storage only. Older events expire on the next visit. CRM data is separate.</div><button id="clear">Clear analytics</button></footer>
+</main>
+<script type="module" src="./dashboard.mjs"></script>
+</body></html>

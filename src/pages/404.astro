@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+---
+
+<BaseLayout title="Page not found" description="This page could not be found." noIndex>
+  <PageIntro label="Error 404" title="Page not found." summary="The link may be out of date. Try one of these pages." />
+  <nav class="container" aria-label="Suggested pages">
+    <a href="/">Back to home →</a>
+    <a href="/services/">Explore services →</a>
+    <a href="/contact/">Contact CommsDock →</a>
+  </nav>
+</BaseLayout>
+
+<style>
+  nav { display: flex; flex-wrap: wrap; gap: 24px; color: var(--accent); }
+  a:hover { text-decoration: underline; }
+</style>
