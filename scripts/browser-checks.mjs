@@ -1,21 +1,67 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { preview } from 'astro';
-import { chromium, firefox, webkit } from 'playwright';
+import { chromium, errors as playwrightErrors, firefox, webkit } from 'playwright';
 
 const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
 const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname);
 assert.ok(paths.includes('/') && paths.includes('/contact/'), 'Missing homepage or contact route');
 
+async function measureLayout(page) {
+  return page.evaluate(() => {
+    const widest = Array.from(document.body.querySelectorAll('*'), element => {
+      const { width, right } = element.getBoundingClientRect();
+      const label = element.id ? '#' + element.id : [...element.classList].map(name => '.' + name).join('');
+      return { element: element.localName + label, width, right };
+    }).sort((a, b) => b.width - a.width);
+    return {
+      innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      widest: widest.slice(0, 5),
+      beyondViewport: widest.filter(item => item.right > innerWidth).slice(0, 5),
+    };
+  });
+}
+
+async function checkWidth(page, path, width) {
+  const viewport = { width, height: 800 };
+  await page.setViewportSize(viewport);
+  try {
+    // Poll independently of animation frames while WebKit switches breakpoints.
+    await page.waitForFunction(expected =>
+      innerWidth === expected && document.documentElement.scrollWidth <= expected,
+      width, { polling: 50, timeout: 3000 });
+  } catch (error) {
+    if (!(error instanceof playwrightErrors.TimeoutError)) throw error;
+    // A fresh load is diagnostic only. Never replace a failed resize with a pass.
+    const details = {};
+    try {
+      details.resized = await measureLayout(page);
+      const fresh = await page.context().newPage();
+      try {
+        await fresh.setViewportSize(viewport);
+        await fresh.goto(path);
+        details.fresh = await measureLayout(fresh);
+      } finally {
+        await fresh.close();
+      }
+    } catch (diagnosticError) {
+      details.diagnosticError = diagnosticError.message;
+    }
+    const engine = page.context().browser().browserType().name();
+    throw new Error(`${engine} layout timeout at ${width}px on ${path}: ${JSON.stringify(details)}`, { cause: error });
+  }
+}
+
 async function checkSite(engine, origin) {
   const browser = await engine.launch();
   try {
-    const page = await browser.newPage({ baseURL: origin, reducedMotion: 'reduce' });
-    page.setDefaultTimeout(8000);
+    const context = await browser.newContext({ baseURL: origin, reducedMotion: 'reduce' });
+    context.setDefaultTimeout(8000);
+    const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     // Avoid third-party requests and dependence on external fonts.
-    await page.route('**/*', route => new URL(route.request().url()).origin === origin
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin
       ? route.continue() : route.abort());
 
     for (const path of [...paths, '/missing-browser-check/']) {
@@ -24,13 +70,7 @@ async function checkSite(engine, origin) {
       assert.equal(response.status(), missing ? 404 : 200, path);
       if (missing) assert.match(await page.title(), /Page not found/);
       for (const width of [1280, 900, 390, 320]) {
-        await page.setViewportSize({ width, height: 800 });
-        // Resizing may take another frame to apply the mobile breakpoint.
-        await page.waitForFunction(expected =>
-          innerWidth === expected && document.documentElement.scrollWidth <= expected,
-          width, { timeout: 3000 }).catch(error => {
-          throw new Error(engine.name() + ' overflow at ' + width + 'px on ' + path, { cause: error });
-        });
+        await checkWidth(page, path, width);
         if (path === '/' && width === 1280) {
           for (const selector of ['.site-header', '.terminal']) {
             const filter = await page.locator(selector).evaluate(el => getComputedStyle(el).backdropFilter);
