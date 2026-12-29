@@ -1,16 +1,22 @@
 # CommsDock
 
 Solo engineering practice marketing site.
-Stack: Astro 6 + MDX, vanilla CSS with design tokens, AI-discoverable by design.
+Built with Astro 7, MDX and vanilla CSS with design tokens.
 
 ## Run locally
 
+Use Node.js 22.23.4 to match the Cloudflare Pages build (`.node-version`).
+
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
 Dev server: http://localhost:4321
+
+### SVG dependency maintenance
+
+SVGO 4.1.0 pulls in older versions of `css-what` and `domutils`. The version-specific npm overrides use `css-what` 8.1 and `css-select` 7, which resolves to `domutils` 4.1.2 in the lockfile. When updating SVGO, try removing the overrides and rerun `npm audit` and `npm test`. The SVG test checks that Astro's optimizer still applies styles to the intended elements.
 
 ## Commands
 
