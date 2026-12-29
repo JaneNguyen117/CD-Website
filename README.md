@@ -14,6 +14,8 @@ npm run dev
 
 Dev server: http://localhost:4321
 
+See the [security policy](SECURITY.md) and [admin setup and maintenance checklist](docs/security-maintenance.md) for alerts, dependency updates and browser test setup.
+
 ### SVG dependency maintenance
 
 SVGO 4.1.0 pulls in older versions of `css-what` and `domutils`. The version-specific npm overrides use `css-what` 8.1 and `css-select` 7, which resolves to `domutils` 4.1.2 in the lockfile. When updating SVGO, try removing the overrides and rerun `npm audit` and `npm test`. The SVG test checks that Astro's optimizer still applies styles to the intended elements.
@@ -26,6 +28,8 @@ SVGO 4.1.0 pulls in older versions of `css-what` and `domutils`. The version-spe
 | `npm run build`    | Build for production into `./dist`     |
 | `npm run preview`  | Preview the production build locally   |
 | `npm run check`    | Astro type-check                       |
+| `npm test`         | Build and run regression tests        |
+| `npm run test:browser` | Check the built site in Chromium, Firefox and WebKit |
 
 ## Local analytics review
 
