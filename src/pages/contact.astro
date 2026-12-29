@@ -1,19 +1,162 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageIntro from '../components/PageIntro.astro';
-import ContactOptions from '../components/ContactOptions.astro';
-import { site } from '../content/site';
+import { engagementModels, site } from '../content/site';
 import { contactPageSchema } from '../utils/schema';
 
-const description =
-  'Contact CommsDock for voice telecom engineering, PBX and contact centre architecture, cloud and network infrastructure, software integration, voice AI engagements, and remote senior contractor support.';
+const description = 'Request a CommsDock consult for PBX migrations, contact centres, cloud and network infrastructure, integration, voice AI or remote engineering support.';
 ---
 
-<BaseLayout title="Contact" description={description} schema={[contactPageSchema('/contact', 'Contact CommsDock', description)]}>
-  <PageIntro
-    label="Contact"
-    title="Book a voice systems consult."
-    summary={`Bring the PBX, contact centre, cloud, network, integration, contractor, or voice AI context. Email ${site.email} with the platform, problem, constraints, and timeline. CommsDock responds within one business day.`}
-  />
-  <ContactOptions />
+<BaseLayout title="Contact" description={description} schema={[contactPageSchema('/contact/', 'Contact CommsDock', description)]}>
+  <div class="container intake">
+    <section>
+      <p class="label">Contact</p>
+      <h1>Request a voice systems consult.</h1>
+      <p>Email the engineer who’ll work on your project. Include your current setup, the problem and any deadlines.</p>
+      <a class="direct" href={`mailto:${site.email}`}>{site.email}</a>
+      <p>Those details help us identify the next step, flag potential risks and work out who needs to be involved.</p>
+    </section>
+
+    <section id="draft" hidden>
+      <h2>Draft your enquiry</h2>
+      <p>Open a draft in your email app or copy the text into webmail. You’ll review and send it yourself.</p>
+      <label for="platform">Current setup</label>
+      <input id="platform" maxlength="100" placeholder="e.g. Avaya IP Office across two sites" />
+      <label for="issue">What do you need help with?</label>
+      <textarea id="issue" rows="4" maxlength="500" placeholder="Describe the issue or change you’re planning." aria-describedby="privacy"></textarea>
+      <p id="privacy">Leave out passwords, customer data and call recordings.</p>
+      <label for="timing">Timeline (optional)</label>
+      <input id="timing" maxlength="80" placeholder="e.g. Before the next carrier cutover" />
+      <div class="actions">
+        <a id="compose" href={`mailto:${site.email}`}>Open email draft <span aria-hidden="true">↗</span></a>
+        <button type="button" id="copy">Copy draft</button>
+      </div>
+      <p role="status"></p>
+      <textarea id="manual" aria-label="Enquiry text for manual copying" readonly hidden rows="6"></textarea>
+    </section>
+  </div>
+
+  <section class="container models">
+    <h2>Ways to work together</h2>
+    {engagementModels.map(model => (
+      <details>
+        <summary>{model.title}</summary>
+        <p>{model.summary}</p>
+      </details>
+    ))}
+  </section>
 </BaseLayout>
+
+<script>
+  const draft = document.querySelector<HTMLElement>('#draft')!;
+  const compose = draft.querySelector<HTMLAnchorElement>('#compose')!;
+  const address = compose.href;
+  const platform = draft.querySelector<HTMLInputElement>('#platform')!;
+  const issue = draft.querySelector<HTMLTextAreaElement>('#issue')!;
+  const timing = draft.querySelector<HTMLInputElement>('#timing')!;
+  const manual = draft.querySelector<HTMLTextAreaElement>('#manual')!;
+  const feedback = draft.querySelector<HTMLElement>('[role="status"]')!;
+
+  function message() {
+    return [
+      'Hello CommsDock,',
+      'I’d like to request a voice systems consult.',
+      platform.value.trim() && 'Current setup: ' + platform.value.trim(),
+      issue.value.trim().replace(/\n/g, '\r\n'),
+      timing.value.trim() && 'Timeline: ' + timing.value.trim(),
+    ].filter(Boolean).join('\r\n\r\n');
+  }
+
+  function updateDraft() {
+    feedback.textContent = '';
+    manual.hidden = true;
+    compose.href = address + '?subject=Voice%20systems%20enquiry&body=' + encodeURIComponent(message());
+  }
+
+  draft.addEventListener('input', updateDraft);
+  window.addEventListener('pageshow', updateDraft);
+  draft.querySelector('#copy')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(message());
+      draft.dispatchEvent(new Event('draft-copied', { bubbles: true }));
+      feedback.textContent = 'Draft copied. Paste it into your email app and send it to ' + address.slice(7) + '.';
+    } catch {
+      feedback.textContent = 'Select and copy the draft below.';
+      manual.value = message();
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+  });
+  updateDraft();
+  draft.hidden = false;
+</script>
+
+<style>
+  .intake {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(36px, 6vw, 96px);
+    padding-block: clamp(48px, 6vw, 84px);
+  }
+  section { min-width: 0; }
+  .label {
+    color: var(--accent);
+    font: 500 12px/1.5 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  h1, h2 { font-family: var(--font-display); line-height: 1.04; letter-spacing: -0.035em; }
+  h1 { font-size: clamp(38px, 5vw, 72px); margin: 20px 0 28px; }
+  h2 { font-size: clamp(28px, 3vw, 36px); margin-bottom: 16px; }
+  p { color: var(--text-2); line-height: 1.6; font-size: 16px; }
+  .direct {
+    display: inline-block;
+    color: var(--accent);
+    font-size: clamp(19px, 2vw, 25px);
+    margin-block: 22px;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  #draft {
+    padding: clamp(18px, 3vw, 40px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-xl);
+    background: radial-gradient(ellipse at top right, var(--aurora-indigo), transparent 65%), var(--bg-elev);
+  }
+  label { display: block; margin: 20px 0 8px; font-weight: 500; }
+  input, textarea {
+    display: block;
+    width: 100%;
+    font: 16px/1.5 var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--text-dim);
+    border-radius: var(--r-md);
+    padding: 12px;
+    resize: vertical;
+  }
+  textarea[hidden] { display: none; }
+  ::placeholder { color: var(--text-muted); }
+  #privacy, [role="status"]:not(:empty) { font-size: 14px; margin-top: 10px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .actions > * {
+    padding: 12px 16px;
+    border: 1px solid var(--text-dim);
+    border-radius: var(--r-md);
+    font-weight: 600;
+    text-align: center;
+  }
+  #compose { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:hover { border-color: var(--accent); }
+  #compose:hover { box-shadow: 0 0 20px var(--accent-glow); }
+  details { border-bottom: 1px solid var(--border-strong); }
+  summary { padding-block: 18px; font-weight: 500; cursor: pointer; }
+  summary::marker { color: var(--accent); }
+  details p { max-width: 70ch; padding-bottom: 20px; }
+  @media (max-width: 850px) {
+    .intake { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .actions > * { width: 100%; }
+  }
+</style>

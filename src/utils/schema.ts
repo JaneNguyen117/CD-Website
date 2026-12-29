@@ -77,7 +77,8 @@ export function serviceSchema(service: (typeof services)[number]): SchemaObject 
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    '@id': `${site.url}/services#${service.slug}`,
+    '@id': `${site.url}/services/${service.slug}/#service`,
+    url: `${site.url}/services/${service.slug}/`,
     name: service.title,
     description: service.summary,
     provider: { '@id': `${site.url}/#practice` },

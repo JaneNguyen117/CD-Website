@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>HubSpot preview · CommsDock</title>
+<link rel="stylesheet" href="../common.css">
+<style>
+nav,.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.primary{padding:12px 18px;border-radius:8px;color:#06181c;background:#62e0f5;font-weight:650;border:none}
+.primary:hover{background:#99edfa;text-decoration:none}
+.grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+section{padding:clamp(16px,2vw,28px);overflow-wrap:anywhere}
+.row{gap:12px}
+.row h2{margin:0}
+#list{display:grid;gap:10px;margin-top:20px}
+#list button{display:grid;gap:6px;width:100%;min-width:0;text-align:left;padding:16px;border-color:#343446}
+#list button[aria-pressed=true]{border-color:#62e0f5;background:linear-gradient(120deg,#202439,#121f2a)}
+#list button:hover{border-color:#62e0f5}
+#list span,dt{color:#bdbdcd;font-size:14px}
+.pending{color:#ffcb89}
+#detail h2{font-size:30px;letter-spacing:-1px;margin:8px 0}
+#detail p{white-space:pre-line}
+dl{margin-block:20px}
+dl div{display:grid;grid-template-columns:100px 1fr;border-top:1px solid #30303c;padding:12px 0}
+dd{margin:0;white-space:pre-line;min-width:0}
+details{border-top:1px solid #30303c;margin-top:20px;padding-top:16px}
+summary{color:#62e0f5;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#0a0a0f;padding:14px;border-radius:8px}
+#notice:empty{display:none}
+@media(max-width:810px){.grid{grid-template-columns:1fr}dl div{grid-template-columns:1fr;gap:4px}#list{max-height:340px;overflow:auto}}
+</style>
+</head>
+<body>
+<header><strong>CommsDock <small>/ Local review</small></strong><nav><a href="/review/">Analytics</a><a href="/">Test site ↗</a></nav></header>
+<main>
+<div class="row">
+<div><small>HubSpot preview · Offline</small><h1>Lead qualification</h1></div>
+<a class="primary" href="/contact/#hubspot">New test enquiry →</a>
+</div>
+<p id="hint">Fictional enquiries only. This browser simulates contacts and deals. No HubSpot account is connected.</p>
+<div class="actions">
+<select id="source" aria-label="Data source"><option value="sample">Sample enquiries</option><option value="local">This browser</option></select>
+<span id="mode"></span>
+</div>
+<div class="stats" id="stats"></div>
+<p role="status" id="notice"></p>
+<div class="grid">
+<section>
+<div class="row"><h2>Enquiries</h2>
+<select id="filter" aria-label="Filter enquiries"><option>All</option><option>Needs review</option><option>Qualified</option></select>
+</div>
+<div id="list"></div>
+</section>
+<section id="detail" aria-label="Selected enquiry"></section>
+</div>
+<details><summary>How qualification works</summary>
+<p>A valid email and a problem description create a local enquiry. A selected service, current setup and timeline qualify it for a simulated deal. The rule checks completeness only. It does not judge budget, fit or intent. No enquiry is discarded for missing context.</p>
+<p>Contact matching uses a trimmed, lower-case email. Identical submissions reuse the original enquiry. Different requests from the same contact stay separate. A qualified enquiry has one associated deal. Pipeline and stage IDs are placeholders.</p></details>
+<footer class="row"><span>Local CRM records remain here until cleared. Analytics have separate controls.</span><button id="reset">Reset samples</button></footer>
+</main>
+<script type="module" src="./leads.mjs"></script>
+</body>
+</html>

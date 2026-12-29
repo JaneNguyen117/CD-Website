@@ -10,6 +10,8 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:ai": "npm run build && node --test tests/ai-discoverability.test.mjs",
     "preview": "astro preview",
+    "review:build": "astro build --outDir .review && node scripts/build-review.mjs",
+    "review": "npm run review:build && astro preview --outDir .review --host 127.0.0.1 --port 4323",
     "astro": "astro",
     "check": "astro check"
   },

@@ -1,10 +1,11 @@
 ---
 import { navItems } from '../content/site';
 
-const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
-
-const isActive = (href: string) =>
-  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+const pathname = Astro.url.pathname;
+const links = navItems.map(item => ({
+  ...item,
+  current: pathname === item.href ? 'page' : pathname.startsWith(item.href) ? 'location' : undefined,
+} as const));
 ---
 
 <header class="site-header" aria-label="Site header">
@@ -19,17 +20,42 @@ const isActive = (href: string) =>
     </a>
 
     <nav class="topnav" aria-label="Primary">
-      {navItems.map((item) => (
-        <a href={item.href} class:list={[{ active: isActive(item.href) }]}>{item.label}</a>
+      {links.map((item) => (
+        <a href={item.href} aria-current={item.current}>{item.label}</a>
       ))}
     </nav>
 
-    <a href="/contact" class="topbar-cta">
-      Book a consult
+    <a href="/contact/" class="topbar-cta">
+      <span class="full-label">Request a consult</span>
+      <span class="short-label">Contact</span>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
+    <details class="mobile-menu">
+      <summary>Menu</summary>
+      <nav aria-label="Primary">
+        {links.map(item => (
+          <a href={item.href} aria-current={item.current}>{item.label}</a>
+        ))}
+      </nav>
+    </details>
   </div>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!;
+  document.addEventListener('keydown', event => {
+    if (menu.open && event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  function dismiss(event: Event) {
+    if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  }
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  matchMedia('(max-width: 1100px)').addEventListener('change', () => { menu.open = false; });
+</script>
 
 <style>
   .site-header {
@@ -85,10 +111,10 @@ const isActive = (href: string) =>
   .topnav a:hover {
     color: var(--text);
   }
-  .topnav a.active {
+  .topnav a[aria-current] {
     color: var(--text);
   }
-  .topnav a.active::after {
+  .topnav a[aria-current]::after {
     content: '';
     position: absolute;
     left: 0;
@@ -124,13 +150,55 @@ const isActive = (href: string) =>
     transform: translateX(2px);
   }
 
+  .mobile-menu, .short-label { display: none; }
+
   @media (max-width: 1100px) {
     .header-inner {
-      grid-template-columns: auto auto;
-      gap: 16px;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
     }
     .topnav {
       display: none;
+    }
+    .mobile-menu { display: block; }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: '';
+      width: 14px;
+      height: 6px;
+      border-block: 2px solid var(--accent);
+    }
+    details[open] summary::after { height: 2px; border-bottom: none; }
+    .mobile-menu nav {
+      position: absolute;
+      top: 100%;
+      right: var(--container-pad-x-sm);
+      width: min(320px, 100% - 2 * var(--container-pad-x-sm));
+      max-height: calc(100dvh - var(--header-h));
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: 0 16px 40px #0008;
+      padding: 8px;
+    }
+    .mobile-menu a {
+      display: block;
+      padding: 14px;
+      border-radius: var(--r-md);
+    }
+    .mobile-menu a:is(:hover, [aria-current]) {
+      color: var(--accent);
+      background: var(--surface-strong);
     }
   }
 
@@ -139,8 +207,14 @@ const isActive = (href: string) =>
       padding: 8px 12px;
       font-size: 12.5px;
     }
-    .logo-text {
-      display: none;
-    }
+    .logo { gap: 6px; font-size: 15px; }
+    .short-label { display: inline; }
+    .full-label { display: none; }
+  }
+  @media (max-width: 380px) {
+    .header-inner { gap: 8px; }
+    .topbar-cta { padding-inline: 8px; }
+    .topbar-cta .arrow { display: none; }
+    .logo { font-size: 14px; gap: 3px; }
   }
 </style>

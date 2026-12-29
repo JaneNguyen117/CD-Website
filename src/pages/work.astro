@@ -1,70 +1,144 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
-import ProofStrip from '../components/ProofStrip.astro';
 import ContactOptions from '../components/ContactOptions.astro';
 import { webPageSchema } from '../utils/schema';
 
-const description =
-  'Sanitised CommsDock work themes across voice telecom delivery, PBX and contact centre architecture, cloud and network infrastructure, software integration, and voice AI workflows.';
-const examples = [
+const description = 'Three CommsDock projects covering PBX migration planning, static egress IP design across multiple internet links and voice AI call handling.';
+const projects = [
   {
-    title: 'Voice platform migration',
-    body: 'Clarified call flows, numbering, trunks, queues, users, and vendor responsibilities so a voice migration could move from stalled decisions to buildable work packages.',
+    id: 'pbx-migration',
+    topic: 'PBX migration',
+    title: 'Who owns each call route?',
+    problem: 'A phone system migration had stalled. Moving a number was only part of the job. The team also needed to know which queue should answer it and which vendor would make the change.',
+    work: 'CommsDock traced the call flows through numbers, trunks, queues and users. Clarifying the handoffs between vendors turned the outstanding decisions into tasks the team could assign.',
+    example: 'Migration checklist',
+    checks: [
+      ['Number', 'Which carrier controls the incoming number?'],
+      ['Destination', 'Which queue takes the call during business hours?'],
+      ['Handover', 'Who tests the route and signs off before cutover?'],
+    ],
+    service: 'voice-telecommunications-engineering',
+    link: 'PBX and contact centre engineering',
   },
   {
-    title: 'Static egress and voice readiness',
-    body: 'Designed practical routing, VLAN, router, and static egress IP patterns so customers with multiple WAN links could present one public IP to selected outbound services.',
+    id: 'static-egress',
+    topic: 'Network design',
+    title: 'One public IP across multiple links.',
+    problem: 'A business using several internet connections needed selected services to see a single public IP address. Sending traffic through a different connection could change the address those services saw.',
+    work: 'CommsDock designed a routing plan using VLANs, router rules and a static egress IP. The plan identified which traffic needed the fixed address and how to route it separately from everyday internet traffic.',
+    example: 'Routing decisions',
+    checks: [
+      ['Source', 'Which devices or VLANs need a fixed address?'],
+      ['Destination', 'Which external services check the source IP?'],
+      ['Verification', 'What address does each service see on each link?'],
+    ],
+    service: 'voice-network-cloud-infrastructure',
+    link: 'Voice and network infrastructure',
   },
   {
-    title: 'Voice AI architecture',
-    body: 'Reviewed voice AI workflows for call handling risk, integration complexity, escalation paths, observability gaps, and practical rollout paths.',
+    id: 'voice-ai',
+    topic: 'Voice AI review',
+    title: 'When should a person take the call?',
+    problem: 'A voice AI review has to account for calls that go off script. What happens if the AI cannot complete a request or a connected system fails?',
+    work: 'CommsDock reviewed how calls would reach a person, which integrations the workflow relied on and what the operations team could see when something went wrong. The review covered risks to callers and options for rolling out the workflow in stages.',
+    example: 'Call handling review',
+    checks: [
+      ['Escalation', 'Can callers ask for a person at any point?'],
+      ['Fallback', 'Where does the call go if a lookup times out?'],
+      ['Monitoring', 'How would support spot a failed transfer?'],
+    ],
+    service: 'voice-ai-systems',
+    link: 'Voice AI systems',
   },
 ];
 ---
 
-<BaseLayout title="Work" description={description} schema={[webPageSchema('/work', 'CommsDock Work', description)]}>
+<BaseLayout title="Work" description={description} schema={[webPageSchema('/work/', 'CommsDock Work', description)]}>
   <PageIntro
-    label="Work"
-    title="Proof themes from PBX, contact centre, infrastructure, and voice AI work."
-    summary="Client details stay confidential, but the work pattern is consistent: make the call-flow and infrastructure reality clear, reduce delivery ambiguity, and build the tools needed to operate well."
+    label="Selected work"
+    title="Inside three voice projects."
+    summary="A stalled migration, a network with multiple internet links and a voice AI review. Client details are confidential. The sample checklists show how to approach similar problems."
   />
-  <ProofStrip />
-  <section class="container examples">
-    {examples.map((example) => (
-      <article>
-        <h2>{example.title}</h2>
-        <p>{example.body}</p>
+  <div class="container">
+    <nav aria-label="Jump to a project">
+      {projects.map(project => (
+        <a href={`#${project.id}`}>{project.topic} <span aria-hidden="true">↓</span></a>
+      ))}
+    </nav>
+    {projects.map((project, index) => (
+      <article id={project.id} aria-labelledby={`${project.id}-title`}>
+        <div>
+          <p class="label">0{index + 1} / {project.topic}</p>
+          <h2 id={`${project.id}-title`}>{project.title}</h2>
+          <p>{project.problem}</p>
+          <p>{project.work}</p>
+          <a class="related" href={`/services/${project.service}/`}>{project.link} <span aria-hidden="true">→</span></a>
+        </div>
+        <section>
+          <h3><span class="label">Example</span>{project.example}</h3>
+          <dl>
+            {project.checks.map(([step, question]) => (
+              <div><dt>{step}</dt><dd>{question}</dd></div>
+            ))}
+          </dl>
+        </section>
       </article>
     ))}
-  </section>
+  </div>
   <ContactOptions />
 </BaseLayout>
 
 <style>
-  .examples {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-    padding-bottom: 40px;
+  nav {
+    display: flex;
+    gap: 8px 32px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
   }
+  a { display: inline-block; font-weight: 500; padding-block: 12px; }
+  a span { color: var(--accent); margin-left: 6px; }
+  a:hover { color: var(--accent); }
   article {
-    border-top: 1px solid var(--border);
-    padding-top: 22px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(36px, 6vw, 88px);
+    align-items: center;
+    border-top: 1px solid var(--border-strong);
+    padding-block: clamp(44px, 6vw, 80px);
   }
-  h2 {
-    font-family: var(--font-display);
-    font-size: 25px;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
+  .label, dt {
+    color: var(--accent);
+    font: 500 12px/1.5 var(--font-mono);
   }
-  p {
-    color: var(--text-2);
-    line-height: 1.65;
+  .label { display: block; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 14px; }
+  h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; line-height: 1.08; }
+  h2 { font-size: clamp(32px, 3.6vw, 50px); text-wrap: balance; margin-bottom: 24px; }
+  p, dd { color: var(--text-2); font-size: 16px; line-height: 1.65; }
+  p + p, .related { margin-top: 16px; }
+  section {
+    background: radial-gradient(ellipse at top right, var(--aurora-indigo), transparent 75%), var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-xl);
+    padding: clamp(20px, 3vw, 40px);
   }
-  @media (max-width: 900px) {
-    .examples {
-      grid-template-columns: 1fr;
-    }
+  h3 { font-size: 26px; padding-bottom: 24px; }
+  h3 .label { color: var(--text-2); margin-bottom: 8px; }
+  dl div {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 12px;
+    padding-block: 18px;
+    border-top: 1px solid var(--border-strong);
+  }
+  dl div:last-child { padding-bottom: 0; }
+  dt { padding-top: 4px; }
+  dd { font-size: 15px; }
+  @media (max-width: 850px) {
+    article { grid-template-columns: 1fr; gap: 22px; }
+  }
+  @media (max-width: 560px) {
+    nav { flex-direction: column; align-items: flex-start; gap: 0; }
+    dl div { grid-template-columns: 1fr; gap: 6px; padding-block: 14px; }
   }
 </style>

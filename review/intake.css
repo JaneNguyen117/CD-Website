@@ -1,0 +1,7 @@
+#draft {scroll-margin-top:calc(var(--header-h) + 16px)}
+.crm-test { margin-top:24px; border-top:1px solid var(--border-strong); padding-top:18px }
+.crm-test summary, .crm-test a { color:var(--accent); cursor:pointer; font-weight:600 }
+.crm-test p { margin:12px 0; line-height:1.6; color:var(--text-2) }
+.crm-test label { display:block; margin-top:14px }
+.crm-test input,.crm-test select {display:block;margin-top:6px;width:100%;padding:11px;background:var(--bg);color:var(--text);border:1px solid var(--text-dim);border-radius:6px;font:inherit}
+.crm-test button {margin-top:22px;padding:12px 16px;border-radius:6px;background:var(--accent);color:var(--accent-text);font-weight:600}
