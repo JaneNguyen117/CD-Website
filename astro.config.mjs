@@ -14,6 +14,8 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   vite: {
+    // Let the CSS compiler emit both backdrop-filter forms for Safari and modern browsers.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] },
     resolve: {
       alias: {
         '~': '/src',
