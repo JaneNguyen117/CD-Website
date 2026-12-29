@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { preview } from 'astro';
 import { chromium, errors as playwrightErrors, firefox, webkit } from 'playwright';
 
@@ -22,7 +23,7 @@ async function measureLayout(page) {
   });
 }
 
-// A frozen renderer can stall both evaluate() and Playwright's timeout cleanup.
+// A frozen renderer can stall both evaluate() and viewport changes.
 // Keep the deadline in Node. On failure checkSite closes the browser in finally.
 async function withDeadline(operation, ms, message) {
   let timer;
@@ -36,20 +37,28 @@ async function withDeadline(operation, ms, message) {
   }
 }
 
+async function waitForLayout(page, width, details) {
+  // Schedule samples in Node, independent of WebKit's page timers and frames.
+  const end = performance.now() + 3000;
+  while (true) {
+    const remaining = end - performance.now();
+    if (remaining <= 0) throw new playwrightErrors.TimeoutError('Layout did not fit within 3s');
+    const sample = page.evaluate(() => ({ innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    details.lastSample = await withDeadline(sample, remaining, 'Layout measurement stalled');
+    if (details.lastSample.innerWidth === width && details.lastSample.scrollWidth <= width) return;
+    await delay(Math.min(50, Math.max(0, end - performance.now())));
+  }
+}
+
 async function checkWidth(page, path, width) {
   const viewport = { width, height: 800 };
+  const details = {};
   try {
     await withDeadline(page.setViewportSize(viewport), 3000, 'Viewport resize timed out');
-    // Poll independently of animation frames while WebKit switches breakpoints.
-    const fits = page.waitForFunction(expected =>
-      innerWidth === expected && document.documentElement.scrollWidth <= expected,
-      width, { polling: 50, timeout: 3000 });
-    // Give Playwright a short window to return its own timeout and call log.
-    await withDeadline(fits, 3500, 'Layout check did not return after its 3s timeout');
+    await waitForLayout(page, width, details);
   } catch (error) {
     if (!(error instanceof playwrightErrors.TimeoutError)) throw error;
     // A fresh load is diagnostic only. Never replace a failed resize with a pass.
-    const details = {};
     const collect = async () => {
       details.resized = await measureLayout(page);
       const fresh = await page.context().newPage();
